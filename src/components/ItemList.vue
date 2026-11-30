@@ -3,7 +3,8 @@ import EpisodeCard from "./EpisodeCard.vue";
 
 defineProps({
     items: { type: Array, required: true },
-    queue: { type: Array, default: () => [] }
+    queue: { type: Array, default: () => [] },
+    showCategory: { type: Boolean, default: false }
 });
 defineEmits(["enqueue-episode"]);
 </script>
@@ -15,6 +16,7 @@ defineEmits(["enqueue-episode"]);
             :release-date="item.releaseDate" :duration-minutes="item.durationMinutes"
             :listens-count="item.listensCount" :is-new="item.isNew"
             :image-url="item.imageUrl" :description="item.description"
+            :category="showCategory ? item.category : ''"
             :queued="queue.includes(item.id)" @enqueue-episode="$emit('enqueue-episode', $event)" />
     </div>
 </template>

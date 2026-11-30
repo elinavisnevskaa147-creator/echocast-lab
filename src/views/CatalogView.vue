@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from "vue";
 import FilterBar from "../components/FilterBar.vue";
 import ItemList from "../components/ItemList.vue";
+import PageSection from "../components/PageSection.vue";
 import QueueList from "../components/QueueList.vue";
 
 const props = defineProps({
@@ -10,6 +11,10 @@ const props = defineProps({
     queueItems: { type: Array, required: true },
     queueMinutes: { type: Number, required: true }
 });
+const groups = computed(() => categories.value.map(category => ({
+    category,
+    items: filteredAndSortedItems.value.filter(episode => episode.category === category)
+})).filter(group => group.items.length));
 defineEmits(["enqueue-episode", "remove-episode"]);
 
 const defaults = { query: "", category: "", sort: "", onlyNew: false };
@@ -40,7 +45,7 @@ function resetFilters() {
         <FilterBar v-model:query="filters.query" v-model:category="filters.category"
             v-model:sort="filters.sort" v-model:only-new="filters.onlyNew" :categories="categories" />
 
-        <button type="button" class="btn btn_secondary" :aria-expanded="queueOpen"
+        <button type="button" class="btn btn_secondary catalog-queue-toggle" :aria-expanded="queueOpen"
             aria-controls="catalog-queue" @click="queueOpen = !queueOpen">
             {{ queueOpen ? "Скрыть очередь" : "Показать очередь" }}
         </button>
@@ -49,11 +54,23 @@ function resetFilters() {
             <QueueList :items="queueItems" :minutes="queueMinutes" @remove-episode="$emit('remove-episode', $event)" />
         </section>
 
-        <ItemList v-if="filteredAndSortedItems.length" :items="filteredAndSortedItems" :queue="queue"
-            @enqueue-episode="$emit('enqueue-episode', $event)" />
-        <div v-else class="section" role="status">
+        <div v-if="!filteredAndSortedItems.length" class="section" role="status">
             <p>По вашему запросу ничего не найдено</p>
             <button type="button" class="btn btn_secondary" @click="resetFilters">Сбросить фильтры</button>
         </div>
+        <ItemList v-else-if="filters.sort && !filters.category" :items="filteredAndSortedItems" :queue="queue" show-category
+            @enqueue-episode="$emit('enqueue-episode', $event)" />
+        <template v-else>
+            <PageSection v-for="group in groups" :key="group.category" class="catalog">
+                <template #header><h3 class="catalog__title">{{ group.category }}</h3></template>
+                <ItemList :items="group.items" :queue="queue" @enqueue-episode="$emit('enqueue-episode', $event)" />
+            </PageSection>
+        </template>
     </main>
 </template>
+
+<style scoped>
+.catalog-queue-toggle {
+    margin-bottom: 16px;
+}
+</style>

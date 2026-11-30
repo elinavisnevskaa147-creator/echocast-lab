@@ -11,6 +11,7 @@ defineProps({
     isNew: { type: Boolean, default: false },
     imageUrl: { type: String, required: true },
     description: { type: String, required: true },
+    category: { type: String, default: "" },
     queued: { type: Boolean, default: false }
 });
 defineEmits(["enqueue-episode"]);
@@ -23,6 +24,7 @@ defineEmits(["enqueue-episode"]);
             <BaseBadge v-if="isNew" variant="new">NEW</BaseBadge>
         </div>
         <div class="card__content">
+            <p v-if="category" class="card__category">{{ category }}</p>
             <h4 class="card__title">«{{ podcastTitle }}»</h4>
             <p class="card__desc">Тема выпуска: {{ episodeTitle }}</p>
             <p class="card__desc">{{ description }}</p>
@@ -43,5 +45,12 @@ defineEmits(["enqueue-episode"]);
 
 .episode-card_new {
     border-color: $color-badge;
+}
+
+.card__category {
+    margin: 0 0 $spacing-xs;
+    color: $color-primary;
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 </style>

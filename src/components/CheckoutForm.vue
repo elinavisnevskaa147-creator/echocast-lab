@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { createSubscription } from "../api.js";
 
 const defaults = () => ({ name: "", email: "", startDate: "", frequency: "daily",
@@ -8,6 +8,16 @@ const form = reactive(defaults());
 const submitted = ref(false);
 const sending = ref(false);
 const feedback = ref("");
+const successMessage = "Подписка на дайджест сохранена.";
+const statusKey = "echocast.subscription-confirmed";
+
+onMounted(() => {
+    try {
+        if (sessionStorage.getItem(statusKey) === "true") feedback.value = successMessage;
+    } catch {
+        // Confirmation is still available until the page is closed.
+    }
+});
 const errors = computed(() => {
     const messages = [];
     if (form.name.length < 2 || form.name.length > 50) messages.push("Введите имя от 2 до 50 символов.");
@@ -22,6 +32,11 @@ async function submit() {
     if (sending.value) return;
     submitted.value = true;
     feedback.value = "";
+    try {
+        sessionStorage.removeItem(statusKey);
+    } catch {
+        // Storage is optional for submitting the form.
+    }
     if (errors.value.length) return;
 
     sending.value = true;
@@ -30,7 +45,12 @@ async function submit() {
         await createSubscription({ ...form, email: form.email.toLowerCase(), status: "subscribed" });
         Object.assign(form, defaults());
         submitted.value = false;
-        feedback.value = "Подписка на дайджест сохранена.";
+        feedback.value = successMessage;
+        try {
+            sessionStorage.setItem(statusKey, "true");
+        } catch {
+            // Keep showing the confirmation on the current page.
+        }
     } catch {
         feedback.value = "Не удалось сохранить подписку. Проверьте соединение и повторите попытку.";
     } finally {
@@ -145,6 +165,18 @@ async function submit() {
                 <li v-for="error in errors" :key="error">{{ error }}</li>
             </ul>
             <button type="submit" :disabled="sending" class="form__submit">Оформить подписку</button>
-            <p id="subscription-feedback" role="status">{{ feedback }}</p>
+            <p id="subscription-feedback" role="status" :class="{ 'subscription-success': feedback === successMessage }">{{ feedback }}</p>
         </form>
 </template>
+
+<style lang="scss" scoped>
+@use '../assets/scss/variables' as *;
+
+.subscription-success {
+    margin-top: $spacing-md;
+    padding: $spacing-sm $spacing-md;
+    background: $color-bg;
+    border-left: 4px solid $color-primary;
+    font-weight: 600;
+}
+</style>
