@@ -1,5 +1,7 @@
 <script setup>
-defineProps({ page: { type: String, required: true } });
+defineProps({ page: { type: String, required: true },
+    queueCount: { type: Number, required: true },
+    queueMinutes: { type: Number, required: true } });
 </script>
 
 <template>
@@ -12,7 +14,7 @@ defineProps({ page: { type: String, required: true } });
                     <li class="nav__item"><a href="index.html" class="nav__link" :class="{ nav__link_active: page === 'index.html' }" :aria-current="page === 'index.html' ? 'page' : undefined">Главная</a></li>
                     <li class="nav__item"><a href="catalog.html" class="nav__link" :class="{ nav__link_active: page === 'catalog.html' }" :aria-current="page === 'catalog.html' ? 'page' : undefined">Каталог</a></li>
                     <li class="nav__item"><a href="detail.html" class="nav__link" :class="{ nav__link_active: page === 'detail.html' }" :aria-current="page === 'detail.html' ? 'page' : undefined">О подкасте</a></li>
-                    <li class="nav__item"><a href="collection.html" class="nav__link" :class="{ nav__link_active: page === 'collection.html' }" :aria-current="page === 'collection.html' ? 'page' : undefined">Очередь прослушивания</a></li>
+                    <li class="nav__item"><a href="collection.html" class="nav__link" :class="{ nav__link_active: page === 'collection.html' }" :aria-current="page === 'collection.html' ? 'page' : undefined">Очередь прослушивания ({{ queueCount }}, {{ queueMinutes }} мин)</a></li>
                     <li class="nav__item"><a href="checkout.html" class="nav__link" :class="{ nav__link_active: page === 'checkout.html' }" :aria-current="page === 'checkout.html' ? 'page' : undefined">Купить подписку</a></li>
                 </ul>
             </nav>

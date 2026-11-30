@@ -15,3 +15,9 @@ export async function createSubscription(subscription) {
         body: JSON.stringify(subscription)
     });
 }
+
+export async function getEpisodes() {
+    const episodes = await request("/episodes");
+    if (!Array.isArray(episodes)) throw new Error("Ожидался список эпизодов.");
+    return episodes;
+}

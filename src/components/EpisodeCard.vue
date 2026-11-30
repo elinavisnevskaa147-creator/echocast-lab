@@ -2,6 +2,7 @@
 import BaseBadge from "./BaseBadge.vue";
 
 defineProps({
+    id: { type: String, required: true },
     podcastTitle: { type: String, required: true },
     episodeTitle: { type: String, required: true },
     releaseDate: { type: String, required: true },
@@ -12,7 +13,7 @@ defineProps({
     description: { type: String, required: true },
     queued: { type: Boolean, default: false }
 });
-defineEmits(["enqueue"]);
+defineEmits(["enqueue-episode"]);
 </script>
 
 <template>
@@ -30,7 +31,7 @@ defineEmits(["enqueue"]);
                 Прослушиваний: {{ listensCount }} · Длительность: {{ durationMinutes }} мин
             </p>
             <a class="card__link" href="detail.html">Подробнее о подкасте</a>
-            <button type="button" class="btn btn_secondary" :disabled="queued" @click="$emit('enqueue')">
+            <button type="button" class="btn btn_secondary" :disabled="queued" @click.stop="$emit('enqueue-episode', id)">
                 {{ queued ? "В очереди" : "Слушать позже" }}
             </button>
         </div>
