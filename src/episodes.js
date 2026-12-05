@@ -10,6 +10,7 @@ export function mapEpisodes(items) {
         listensCount: episode.listens,
         isNew: episode.isNew,
         imageUrl: import.meta.env.BASE_URL + episode.image,
+        audioUrl: episode.audioUrl ?? "",
         description: episode.description,
         category: episode.category
     }));

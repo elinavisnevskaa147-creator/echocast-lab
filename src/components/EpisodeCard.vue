@@ -32,7 +32,7 @@ defineEmits(["enqueue-episode"]);
                 Дата: <time :datetime="releaseDate">{{ releaseDate }}</time> ·
                 Прослушиваний: {{ listensCount }} · Длительность: {{ durationMinutes }} мин
             </p>
-            <a class="card__link" href="detail.html">Подробнее о подкасте</a>
+            <RouterLink class="card__link" :to="{ name: 'detail', params: { id } }">Подробнее о подкасте</RouterLink>
             <button type="button" class="btn btn_secondary" :disabled="queued" @click.stop="$emit('enqueue-episode', id)">
                 {{ queued ? "В очереди" : "Слушать позже" }}
             </button>

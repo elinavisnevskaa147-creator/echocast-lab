@@ -39,10 +39,9 @@ img {
 //2. Макросетка (CSS Grid)
 .page {
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
   min-height: 100vh;
-  padding-bottom: 80px;
 }
 
 //3. Шапка и Flexbox меню
@@ -552,9 +551,8 @@ img {
 
 //12. Мини-плеер
 .mini-player {
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
   width: 100%;
   background-color: $color-dark;
   color: $color-white;
@@ -568,10 +566,12 @@ img {
 
   &__info {
     flex-grow: 1;
+    min-width: 0;
   }
 
   &__title {
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 
   &__btn {
@@ -584,8 +584,13 @@ img {
     font-size: 16px;
     transition: background-color 0.3s;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: $color-primary-hover;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
     }
 
     &:focus-visible {

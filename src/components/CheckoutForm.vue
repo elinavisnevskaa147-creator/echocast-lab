@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
+import { useRouter } from "vue-router";
 import { createSubscription } from "../api.js";
 
+const router = useRouter();
 const defaults = () => ({ name: "", email: "", startDate: "", frequency: "daily",
     categories: [], digestSize: 5, comment: "", agreed: false });
 const form = reactive(defaults());
@@ -51,6 +53,7 @@ async function submit() {
         } catch {
             // Keep showing the confirmation on the current page.
         }
+        await router.push({ name: "home", query: { subscription: "success" } });
     } catch {
         feedback.value = "Не удалось сохранить подписку. Проверьте соединение и повторите попытку.";
     } finally {
